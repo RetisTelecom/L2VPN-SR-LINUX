@@ -1,0 +1,29 @@
+name: lab-l2vpn-2nodos
+topology:
+  nodes:
+    pe1:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux
+    pe2:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux
+
+    client1:
+      kind: linux
+      image: alpine:latest
+      exec:
+        - ip addr add 192.168.100.1/24 dev eth1
+
+    client2:
+      kind: linux
+      image: alpine:latest
+      exec:
+        - ip addr add 192.168.100.2/24 dev eth1
+
+  links:
+    # Enlace Core (Router PE1 <---> Router PE2)
+    - endpoints: ["pe1:e1-1", "pe2:e1-1"]
+
+    # Enlaces de Acceso de Clientes (Router <---> Cliente Alpine)
+    - endpoints: ["pe1:e1-2", "client1:eth1"]
+    - endpoints: ["pe2:e1-2", "client2:eth2"]
